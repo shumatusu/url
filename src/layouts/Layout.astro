@@ -4,15 +4,18 @@ const bg = siteConfig.background;
 const bgMobile = siteConfig.backgroundMobile || bg;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={siteConfig.name + " - " + siteConfig.bio} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://t.alcy.cc" />
+		<link rel="preconnect" href="https://cdn.jsdelivr.net" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{siteConfig.title}</title>
-		<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.3.0/dist/iconify-icon.min.js"></script>
+		<script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.3.0/dist/iconify-icon.min.js"></script>
 		{siteConfig.umami.url && siteConfig.umami.id && (
 			<script defer src={siteConfig.umami.url} data-website-id={siteConfig.umami.id}></script>
 		)}
@@ -33,47 +36,49 @@ const bgMobile = siteConfig.backgroundMobile || bg;
 		img.src = bgUrl;
 	</script>
 	{siteConfig.snow && <script>
-		const canvas = document.getElementById('snow');
-		const ctx = canvas.getContext('2d');
-		let flakes = [];
-		let w, h;
+		if (innerWidth <= 768) {
+			document.getElementById('snow').remove();
+		} else {
+			const canvas = document.getElementById('snow');
+			const ctx = canvas.getContext('2d');
+			let flakes = [];
+			let w, h;
 
-		function resize() {
-			w = canvas.width = innerWidth;
-			h = canvas.height = innerHeight;
-		}
-		resize();
-		addEventListener('resize', resize);
+			function resize() {
+				w = canvas.width = innerWidth;
+				h = canvas.height = innerHeight;
+			}
+			resize();
+			addEventListener('resize', resize);
 
-		const count = Math.min(150, Math.floor(w / 8));
+			for (let i = 0; i < Math.min(80, Math.floor(w / 14)); i++) {
+				flakes.push({
+					x: Math.random() * w,
+					y: Math.random() * h,
+					r: Math.random() * 3 + 1,
+					s: Math.random() * 1 + 0.5,
+					o: Math.random() * 0.5 + 0.3,
+					dx: Math.random() * 2 - 1,
+				});
+			}
 
-		for (let i = 0; i < count; i++) {
-			flakes.push({
-				x: Math.random() * w,
-				y: Math.random() * h,
-				r: Math.random() * 3 + 1,
-				s: Math.random() * 1 + 0.5,
-				o: Math.random() * 0.5 + 0.3,
-				w: Math.random() * 2 - 1,
-			});
-		}
-
-		function draw() {
-			ctx.clearRect(0, 0, w, h);
-			for (const f of flakes) {
-				ctx.beginPath();
-				ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-				ctx.fillStyle = `rgba(255,255,255,${f.o})`;
-				ctx.fill();
-				f.x += f.w;
-				f.y += f.s;
-				if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-				if (f.x > w + 5) f.x = -5;
-				if (f.x < -5) f.x = w + 5;
+			function draw() {
+				ctx.clearRect(0, 0, w, h);
+				for (const f of flakes) {
+					ctx.beginPath();
+					ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+					ctx.fillStyle = `rgba(255,255,255,${f.o})`;
+					ctx.fill();
+					f.x += f.dx;
+					f.y += f.s;
+					if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+					if (f.x > w + 5) f.x = -5;
+					if (f.x < -5) f.x = w + 5;
+				}
+				requestAnimationFrame(draw);
 			}
 			requestAnimationFrame(draw);
 		}
-		draw();
 	</script>}
 </html>
 
@@ -86,20 +91,8 @@ const bgMobile = siteConfig.backgroundMobile || bg;
 	}
 	@font-face {
 		font-family: 'MiSans';
-		src: url('/fonts/MiSans-Medium.woff2') format('woff2');
-		font-weight: 500;
-		font-display: swap;
-	}
-	@font-face {
-		font-family: 'MiSans';
 		src: url('/fonts/MiSans-Semibold.woff2') format('woff2');
 		font-weight: 600;
-		font-display: swap;
-	}
-	@font-face {
-		font-family: 'MiSans';
-		src: url('/fonts/MiSans-Bold.woff2') format('woff2');
-		font-weight: 700;
 		font-display: swap;
 	}
 	html,
